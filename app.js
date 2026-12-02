@@ -129,10 +129,14 @@ function render(moveFocus) {
 
 function introView() {
   return h("section", { class: "intro" },
-    h("p", { class: "label" }, "Certificate earned"),
-    h("h1", { class: "big", tabindex: "-1", "data-focus": "", style: "margin-top:12px" }, "You finished Bridge. Now plan what comes next."),
-    h("p", { class: "lead" }, "Answer three quick questions to get a starter pack, real stories and places to look."),
-    h("div", null, h("button", { class: "btn primary start", onClick: function () { go(0); } }, "Start"))
+    h("img", { class: "intro-photo", src: "images/hero-group.webp", alt: "" }),
+    h("div", { class: "intro-scrim" }),
+    h("div", { class: "intro-text" },
+      h("p", { class: "label" }, "Certificate earned"),
+      h("h1", { class: "big", tabindex: "-1", "data-focus": "", style: "margin-top:12px" }, "You finished Bridge. Now plan what comes next."),
+      h("p", { class: "lead" }, "Answer three quick questions to get a starter pack, real stories and places to look."),
+      h("div", null, h("button", { class: "btn primary start", onClick: function () { go(0); } }, "Start"))
+    )
   );
 }
 
