@@ -109,14 +109,17 @@ function observeReveals() {
   });
 }
 
+let currentNavLinks = null;
 function render(moveFocus) {
   let view;
+  currentNavLinks = null;
   if (state.screen === "intro") view = introView();
   else if (state.screen === "result") view = resultView();
   else view = questionView(Number(state.screen));
   document.body.setAttribute("data-screen", state.screen === "intro" ? "intro" : "app");
   app.replaceChildren(view);
   observeReveals();
+  setupScrollSpy(currentNavLinks);
   if (moveFocus) {
     window.scrollTo(0, 0);
     const f = app.querySelector("[data-focus]");
@@ -189,8 +192,9 @@ function section(label, children) {
     h("div", { class: "body" }, children));
 }
 
-// chips in the rail that jump straight to a section, so students on a long page
-// can see right away that stories/resources/mistakes exist below, not just scroll into them by accident
+// A slim sticky bar pinned to the top of the content column — not the rail, which can
+// grow taller than the screen and bury its own nav below the fold. Highlights whichever
+// section is currently in view ("scrollspy"), the standard pattern for long-page in-page nav.
 const JUMP_SECTIONS = ["Your starter pack", "Stories for this track", "Where to look", "Mistakes to avoid"];
 function jumpTo(label) {
   const el = document.getElementById(slug(label));
@@ -199,6 +203,35 @@ function jumpTo(label) {
   el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   const heading = el.querySelector("h2.sec");
   if (heading) heading.focus({ preventScroll: true });
+}
+function pageNav() {
+  const links = {};
+  const nav = h("nav", { class: "pagenav no-print", "aria-label": "Jump to section" },
+    h("div", { class: "pagenav-inner" }, JUMP_SECTIONS.map(function (label) {
+      const id = slug(label);
+      const btn = h("button", { class: "pagenav-link", "aria-current": "false", onClick: function () { jumpTo(label); } }, label);
+      links[id] = btn;
+      return btn;
+    })));
+  return { nav: nav, links: links };
+}
+let spyObserver = null;
+function setupScrollSpy(links) {
+  if (spyObserver) spyObserver.disconnect();
+  if (!links || !("IntersectionObserver" in window)) return;
+  // a section counts as "current" once it crosses into the band just below the sticky bar
+  spyObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      const link = links[entry.target.id];
+      if (!link || !entry.isIntersecting) return;
+      Object.keys(links).forEach(function (id) { links[id].setAttribute("aria-current", "false"); });
+      link.setAttribute("aria-current", "true");
+    });
+  }, { rootMargin: "-72px 0px -70% 0px", threshold: 0 });
+  JUMP_SECTIONS.forEach(function (label) {
+    const el = document.getElementById(slug(label));
+    if (el) spyObserver.observe(el);
+  });
 }
 
 function resultView() {
@@ -303,19 +336,17 @@ function resultView() {
 
   const iconEl = h("span", { class: "ticon", "aria-hidden": "true" });
   iconEl.innerHTML = ICONS[t.id] || "";
+  const nav = pageNav();
+  currentNavLinks = nav.links;
   return h("article", { class: "result" },
     h("aside", { class: "rail" },
       iconEl,
       h("h1", { class: "big", tabindex: "-1", "data-focus": "", style: "margin-top:16px" }, t.title),
       h("div", { class: "no-print", style: "margin-top:20px" },
         h("p", { class: "label dim" }, "Explore other tracks"),
-        h("div", { class: "chips" }, chips)),
-      h("div", { class: "no-print", style: "margin-top:20px" },
-        h("p", { class: "label dim" }, "Jump to"),
-        h("div", { class: "chips" }, JUMP_SECTIONS.map(function (label) {
-          return h("button", { class: "chip", onClick: function () { jumpTo(label); } }, label);
-        })))),
+        h("div", { class: "chips" }, chips))),
     h("div", { class: "main" },
+    nav.nav,
     section("Your starter pack", todos),
     section("Stories for this track", stories),
     section("Where to look", placesEl),
