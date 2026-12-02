@@ -247,9 +247,7 @@ ul.mistakes li { border: 0; border-bottom: 1px solid var(--border); border-radiu
   header.top { padding-top: 32px; padding-bottom: 12px; }
   .mark { font-size: 30px; }
 
-  /* capped so the (placeholder, low-res) photo is never stretched past its own resolution —
-     swap this for min-height: calc(100vh - 150px) and drop max-width once there's a real high-res photo */
-  .intro { max-width: 940px; min-height: 620px; margin: 24px auto 0; padding: 48px; }
+  .intro { min-height: calc(100vh - 150px); padding: 56px; }
   .intro-text { max-width: 560px; }
   .intro-photo { object-position: center 25%; }
   .intro h1.big { font-size: 60px; line-height: 1.04; }
